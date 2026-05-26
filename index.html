@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3rd Secondary Study Hub - All Units</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --primary: #2c3e50;
+            --primary-hover: #1a252f;
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --text-muted: #666666;
+            --border-color: #e0e0e0;
+            --accent: #3498db;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-dark); margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        header { background-color: var(--primary); color: white; width: 100%; padding: 30px 0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.15); position: relative; }
+        header h1 { margin: 0; font-size: 32px; font-weight: 600; }
+        header p { margin: 10px 0 0 0; font-size: 16px; color: #d1d8e0; }
+        
+        .back-btn { position: absolute; left: 20px; top: 35px; background: rgba(255,255,255,0.2); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 16px; display: none; }
+        .back-btn:hover { background: rgba(255,255,255,0.4); }
+
+        .container { width: 90%; max-width: 1000px; margin: 30px auto; padding-bottom: 50px; }
+        
+        /* Home Grid */
+        #home-view .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .unit-card { background-color: var(--card-bg); border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border-color); text-align: center; padding: 30px 20px; cursor: pointer; transition: transform 0.3s; font-size: 20px; font-weight: bold; color: var(--primary); }
+        .unit-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); background-color: var(--accent); color: white; }
+
+        /* Unit View Tabs */
+        .tabs { display: flex; gap: 10px; justify-content: center; width: 100%; margin-bottom: 20px; }
+        .tab-btn { background-color: white; border: 2px solid var(--primary); color: var(--primary); padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; transition: all 0.2s; font-weight: bold; }
+        .tab-btn.active, .tab-btn:hover { background-color: var(--primary); color: white; }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Flashcards */
+        .flashcard-container { perspective: 1000px; width: 100%; height: 280px; margin-bottom: 20px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .flashcard { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-radius: 15px; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; background-color: var(--card-bg); border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; box-sizing: border-box; text-align: center; border: 1px solid var(--border-color); }
+        .card-back { transform: rotateY(180deg); background-color: #fafbfc; }
+        .word { font-size: 28px; font-weight: bold; color: var(--accent); }
+        .def { font-size: 18px; margin-top: 15px; color: var(--text-dark); line-height: 1.5; }
+        .ar { font-size: 22px; margin-top: 20px; color: var(--primary); font-weight: bold; direction: rtl; }
+        .controls { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto; }
+        .btn { background-color: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background-color: var(--primary-hover); }
+
+        /* List Styles */
+        .search-bar { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 5px; margin-bottom: 20px; font-size: 16px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; background: var(--card-bg); box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-radius: 8px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background-color: #ebf0f2; color: var(--primary); font-weight: bold; }
+        td.ar-cell { text-align: right; direction: rtl; font-size: 18px; color: var(--accent); font-weight: bold;}
+
+        /* Quiz Styles */
+        .question-block { background: var(--card-bg); padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        .question-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: var(--primary); }
+        .quiz-option { display: block; width: 100%; text-align: right; direction: rtl; background: #f9f9f9; padding: 12px 15px; margin-bottom: 8px; border-radius: 5px; cursor: pointer; transition: background 0.2s; border: 1px solid #eee; font-size: 18px; font-weight: bold; color: var(--primary); }
+        .quiz-option:hover:not(:disabled) { background: #e0eaf5; border-color: var(--accent); }
+        .quiz-option:disabled { cursor: not-allowed; opacity: 0.8; }
+        .correct-btn { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; }
+        .incorrect-btn { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
+        .feedback { margin-top: 10px; padding: 10px; border-radius: 5px; background: #f9f9f9; border-left: 4px solid var(--primary); display: none; }
+        .regen-btn { display: block; width: 100%; padding: 15px; background-color: var(--accent); color: white; border: none; border-radius: 5px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        .regen-btn:hover { background-color: #2980b9; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <button class="back-btn" id="backBtn" onclick="goHome()">&#8592; Back to Home</button>
+    <h1 id="main-title">3rd Secondary Study Hub</h1>
+    <p id="sub-title">Select a Unit to start studying</p>
+</header>
+
+<div id="home-view" class="container">
+    <div class="grid" id="unit-grid"></div>
+</div>
+
+<div id="unit-view" class="container" style="display:none;">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('flashcards-tab', this)">Flashcards</button>
+        <button class="tab-btn" onclick="switchTab('list-tab', this)">Vocab List</button>
+        <button class="tab-btn" onclick="switchTab('exercises-tab', this)">Auto-Quiz</button>
+    </div>
+
+    <div id="flashcards-tab" class="tab-content active">
+        <div class="flashcard-container" onclick="flipCard()">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face">
+                    <div class="word" id="fc-word">Word</div>
+                    <div style="margin-top:20px; color:#999; font-size:14px;">(Click to flip)</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="def" id="fc-def">Definition</div>
+                    <div class="ar" id="fc-ar">Arabic</div>
+                </div>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="btn" onclick="prevCard()">&#8592; Previous</button>
+            <span id="counter"></span>
+            <button class="btn" onclick="nextCard()">Next &#8594;</button>
+        </div>
+    </div>
+
+    <div id="list-tab" class="tab-content">
+        <input type="text" id="search" class="search-bar" placeholder="Search for a word..." onkeyup="filterTable()">
+        <table>
+            <thead><tr><th>Word</th><th>English Definition</th><th style="text-align:right;">Arabic Translation</th></tr></thead>
+            <tbody id="vocab-tbody"></tbody>
+        </table>
+    </div>
+
+    <div id="exercises-tab" class="tab-content">
+        <h2 style="color:var(--primary); text-align:center;">Randomized Practice Quiz</h2>
+        <p style="text-align:center; color:var(--text-muted); margin-bottom:20px;">10 random questions from this unit. Click below to generate a new quiz anytime!</p>
+        <div id="quiz-container"></div>
+        <button class="regen-btn" onclick="generateQuiz()">&#8635; Generate New Quiz</button>
+    </div>
+</div>
+
+<script>
+// Highly compressed dataset strictly from the 3 provided PDF files.
+// Format: Unit|Word|Arabic|English definition (if available)
+const rawData = 
+"1|administer|يُعطي / يدير (دواء أو علاج)|to give medicine or treatment to someone~1|attention|اهتمام / عناية|care or notice given to someone or something~1|buzz|طنين|the sound of many people talking or machines working~1|chaos|فوضى|a state of complete confusion and disorder~1|chest|صدر|the front part of the body between the neck and stomach~1|collapse|ينهار|fall down suddenly due to illness or weakness~1|consciousness|وعي / إدراك|the state of being awake and aware of what is happening~1|CPR|الإنعاش القلبي الرئوي|procedure using chest compressions for a stopped heart~1|grab|يمسك بقوة / يخطف|to take or hold something quickly and strongly~1|heartbreaking|محزن جدا / مفجع|very sad or upsetting~1|paramedics|مسعفون|professionals who give emergency care via ambulance~1|pulse|نبض|the regular beating of the heart felt on the wrist or neck~1|rewarding|مجز / مرض|giving a feeling of satisfaction or pleasure~1|rollercoaster|أفعوانية / تقلبات حادة|an experience with many emotional ups and downs~1|shift|نوبة عمل / وردية|a set period of time that a person works~1|victim|ضحية|a person hurt or affected by an accident or crime~1|kick off|يبدأ / ينطلق|~1|emergencies|حالات طوارئ|~1|beep|صغير / صوت تنبيه|~1|groan|أنين|~1|recover|يتعافى / يستعيد صحته|~1|scope|نطاق / منظار|~1|moan|أنين|~1|career|مهنة / مسار وظيفي|~1|medication|دواء / علاج دوائي|~1|appointment|موعد|~1|treatment|علاج|~1|emergency call|مكالمة طوارئ|~1|nursing|تمريض|~1|critical|حرج / خطير|~1|compression|ضغط|~1|procedure|إجراء|~1|operator|مشغل / موظف استقبال المكالمات|~1|sterile|معقم|~1|panic|هلع / ذعر|~1|symptoms|أعراض|~1|injury|إصابة|~1|construction|بناء / إنشاءات|~1|staff|طاقم العمل|~1|stethoscope|سماعة الطبيب|~1|uncomfortable|غير مريح|~1|contaminated|ملوث|~1|action|حدث / فعل|~1|perform a task|يؤدي مهمة|~1|medical emergency|حالة طبية طارئة|~1|preserve artifacts|يصون القطع الأثرية|~1|in charge of|مسؤول عن|~1|check on patients|يطمئن على المرضى / يفحص المرضى|~1|switch roles|يبدل الأدوار|~1|emergency procedure|إجراء طارئ|~1|give emergency care|يقدم رعاية طارئة|~1|out of breath|يلهث / غير قادر على التنفس جيدًا|~1|take over|يتولى / يستلم المهمة|~1|give instruction|يعطي تعليمات|~1|life-saving teamwork|عمل جماعي منقذ للحياة|~1|have a (headache-cough-cold)|يعاني من صداع / سعال / نزلة برد|~1|buzz with|يعج بـ / يمتلئ بـ|~1|make an appointment|يحدد موعدًا|~1|call for|يطلب / يستدعى|~1|aware of|على دراية بـ / مدرك لـ|~1|fall down|يسقط|~1|jump into action|يتحرك فورا / يبدأ بالعمل بسرعة|~1|fill with|يمتلئ بـ|~1|live on autopilot|يعيش بشكل آلي|~1|sum up|يلخص|~1|come to an end|ينتهي|~1|hold power|يمتلك السلطة|~1|lose blood|يفقد دم|~1|give a prescription for|يصف دواء لـ|~1|waiting room|غرفة الانتظار|~1|deal with a problem with|يتعامل مع مشكلة في|~1|give first aid|يقدم إسعافات أولية|~1|recover from|يتعافى من|~1|run into|يصادف|~1|track heart rate|يتتبع معدل ضربات القلب|~1|bring comfort|يوفر الراحة|~1|administer to|يقدم (دواء / علاج) لـ|~1|trade for|يستبدل بـ|~1|reflect on|يتأمل في / يفكر في|~1|looks to the future|يتطلع إلى المستقبل|~1|enhance productivity|يعزز الإنتاجية|~1|detect illnesses|يكتشف الأمراض|~1|focus on|يركز على|~1|plan treatments|يخطط للعلاج|~1|Teamwork makes the dream work|العمل الجماعي يحقق النجاح|~1|charges full steam ahead|يواصل بحماس كبير|~1|spring into action|يتحرك فورا / يبدأ بالعمل بسرعة|~1|lay the groundwork|يضع الأساس / يمهد الطريق|~1|It rained cats and dogs|أمطرت بغزارة / مطر شديد|~1|full steam ahead|بكل قوة / بتقدم سريع|~1|soaked to the skin|مبتل تماما / حتى العظم|~1|to sweat blood|يكد كثيرا / يعمل بجهد شديد|~1|in a tight corner|في موقف صعب / محاصر بمشكلة|~1|pale as a ghost|شاحب جدا / كالشبح|~1|No pain no gain|لا نجاح بدون مجهود|~1|go the extra mile|يبذل جهدًا إضافي|~1|to burn the midnight oil|يسهر للعمل|~1|to hit the ground running|يبدأ العمل بنشاط وحماس|~1|in hot water|في ورطة / في مشكلة كبيرة|~1|bite the bullet|يتحمل موقف صعب|~1|break the ice|يكسر الحواجز|~1|over the moon|سعيد جدا / في قمة السعادة|~1|out of the blue|فجأة / دون توقع|~1|bear the brunt|يتحمل العبء الأكبر|to suffer the worst part of something negative~1|shoulder the burden|يتحمل المسؤولية|~1|face the music|يواجه العواقب|~1|take the heat|يتعرض للانتقاد|~1|a thing of the past|شيء من الماضي|~1|a stitch in time saves nine|الوقاية خير من العلاج (حل المشكلة في أوانها)|~1|turn a blind eye to|يغض الطرف عن شيء|~1|in deep water|في مأزق كبير|~" +
+"2|adopt|يتبنى / يعتمد|to accept or support an idea, belief, or way of doing things~2|cables|كابلات / أسلاك|wires used to connect devices or carry electricity~2|cotton gin|محلج القطن|a machine invented to separate cotton fibers from seeds~2|drivers|برامج التشغيل|software that helps hardware devices work with a computer~2|dynasty|سلالة حاكمة / أسرة حاكمة|a ruling family that holds power for several generations~2|infrastructure|البنية التحتية|the basic systems a country needs to operate~2|initiative|مبادرة|an important first step or plan to achieve a goal~2|offline|غير متصل بالإنترنت|not connected to the internet or a network~2|right-click|نقرة بالزر الأيمن|to press the right mouse button to open a menu~2|sophisticated|متطور / معقد|complex or advanced in design or technology~2|troubleshoot|يُشخص ويُصلح الأعطال|to find the cause of a problem and fix it step by step~2|urgency|إلحاح / ضرورة عاجلة|importance requiring rapid action~2|version|إصدار / نسخة|one form of something slightly different from other forms~2|revolutionized|أحدث ثورة في / غير جذريًا|~2|automation|التشغيل الآلي|~2|automated|يعمل آليا / آلي|~2|software|برمجيات|~2|stitch|غرزة / خياطة جرح|~2|household appliances|الأجهزة المنزلية|~2|household|منزلي / الأسرة|~2|standstill|توقف تام|~2|partnership|شراكة|~2|artifacts|آثار / قطع أثرية|~2|appliances|أجهزة|~2|charge|يشحن|~2|handle|يتعامل مع / يمسك|~2|chores|أعمال منزلية|~2|track|يتتبع / مسار|~2|efficiency|كفاءة|~2|computerized|محوسب|~2|proceed|يتابع / يواصل|~2|structure|هيكل / بنية|~2|private sector|القطاع الخاص|~2|digital age|العصر الرقمي|~2|solar-powered|يعمل بالطاقة الشمسية|~2|human labor|العمل البشري|~2|swallow|يبتلع|~2|Industrial Revolution|الثورة الصناعية|~2|transportation|النقل / المواصلات|~2|productivity|الإنتاجية|~2|prescription|روشتة / وصفة طبية|~2|instructions|تعليمات|~2|archaeologist|عالم آثار|~2|unresponsive|غير مستجيب|~2|foundation|أساس / مؤسسة|~2|power cut|انقطاع الكهرباء|~2|replacements|بدائل / قطع غيار|~2|precautions|احتياطات / إجراءات وقائية|~2|steam engines|المحركات البخارية|~2|interactive|تفاعلي|~2|play a role|يلعب دورا|~2|connected to its past|مرتبط بماضيه|~2|connected with friends|على تواصل مع الأصدقاء|~2|compare to|يقارن بـ / يشبه|~2|a loose cable|كابل مفكوك|~2|step by step|خطوة بخطوة|~2|cause accidents|يسبب حوادث|~2|fully positive|إيجابي تماما|~2|rule over|يحكم / يسيطر على|~2|blend old and new|يمزج بين القديم والجديد|~2|set up|يؤسس / يجهز / يركب|~2|join online meetings|ينضم إلى اجتماعات عبر الإنترنت|~2|advanced scanners|أجهزة مسح متقدمة|~2|depend on|يعتمد على|~2|in conclusion|في الختام|~2|drive forward|يدفع إلى الأمام|~2|technical support|الدعم الفني|~2|steep in|غارق في / مشبع ب|~2|a problem with|مشكلة في|~2|rich in|غني ب|~" +
+"3|marginalized|مهمش|groups with little power or resources compared to others~3|meteorologist|عالم الأرصاد الجوية|someone who studies or predicts the weather~3|pessimistic|متشائم|expecting a bad or negative outcome~3|scorching|حارق / شديد الحرارة|very hot~3|activist|ناشط / مدافع عن قضية|~3|activism|نشاط / الدفاع عن قضية|~3|climate resilience|قدرة التكيف مع تغير المناخ|~3|equity|عدالة / مساواة|fairness or equal treatment~3|profound|عميق / مؤثر جدا|~3|extreme weather|الطقس القاسي|unusually strong, dangerous, or destructive weather~3|heat wave|موجة حر|a very long period of dangerously hot weather~3|tangible|ملموس / واضح|~3|phenomenon|ظاهرة|~3|intensify|يزداد شدة / يعزز|~3|exposed|مكشوف / معرض|~3|large-scale|على نطاق واسع|~3|crisis|أزمة|~3|brunt|وطأة / الجزء الأكبر من الضرر|~3|prolonged|طويل الأمد / ممتد|~3|optimistic|متفائل|~3|vulnerable|ضعيف / عرضة للخطر|~3|emissions|انبعاثات|~3|droughts|جفاف|~3|megacities|مدن ضخمة|~3|climate migration|هجرة بسبب تغير المناخ|~3|mitigate|يخفف / يقلل|~3|amphibious|بري ومائي / برمائي|~3|advocate|يدافع|~3|potential|محتمل / إمكانية|~3|expansion|توسع|~3|indicate|يشير إلى / يدل على|~3|greenhouse gas|غازات الاحتباس|pollution that traps heat in the Earth's atmosphere~3|forecast|توقع / نشرات جوية|the prediction of future weather conditions~3|extreme|متطرف / شديد|~3|global warming|الاحتباس الحراري|~3|burdens|أعباء / ضغوط|~3|implementation|تنفيذ / تطبيق|~3|complicated|معقد|~3|consequences|عواقب / نتائج|~3|resources|موارد|~3|trap|فخ|~3|gain respect|يكتسب الاحترام|~3|rising sea levels|ارتفاع مستويات البحار|~3|brightly-colored fish|أسماك ملونة زاهية|~3|human-made dangers|مخاطر من صنع الإنسان|~3|developing nations|الدول النامية|~3|make a difference|يُحدث فرقا / يغير الوضع|~3|long-term damage|ضرر طويل الأمد|~3|hard-to-survive journey|رحلة صعبة للبقاء على قيد الحياة|~3|take precautions|يتخذ احتياطات / يتوخى الحذر|~3|create awareness|يخلق وعيًا / يرفع الوعي|~3|predict displacement|يتوقع النزوح / التهجير|~3|gain awareness|يكتسب وعيا|~3|ignore impacts|يتجاهل التأثيرات|~3|create change|يحدث تغييرا|~3|raise awareness|يزيد الوعي / ينشر الوعي|~3|build protection|يبني حماية / يوفر حماية|~3|face risks|يواجه المخاطر|~3|reduce pollution|يقلل التلوث|~3|indicate trends|يشير إلى اتجاهات|~3|gain money|يربح المال|~3|address a challenge|يتعامل مع تحدي|~3|upload rights|يرفع الحقوق / ينشر الحقوق|~3|face threats|يواجه التهديدات|~3|disrupt communication|يعرقل الاتصال / يقطع التواصل|~3|as a saying goes|كما يقول المثل / كما يُقال|~3|count on|يعتمد على / يثق بـ|~3|a matter of time|مسألة وقت|~3|drive a phenomenon|يقود ظاهرة / يدفع الظاهرة|~3|have impact on|يؤثر على|~3|call for|يطالب بـ / يتطلب|~3|important for|مهم لـ|~3|increase in|زيادة في|~3|show up|يحضر / يظهر|~3|reside in|يقيم في|~3|take steps|يتخذ خطوات|~3|contribute to|يساهم في|~3|lead to|يؤدي إلى|~3|give advice|يقدم نصيحة|~3|situated in|يقع في / موجود في|~3|implement solutions|يطبق حلولا|~3|advocate for|يدافع عن / يناصر|~3|take action|يتخذ إجراء / يتحرك|~3|cause damage|يتسبب في ضرر|~3|develop solutions|يطور حلولا|~3|resulted in|أدى إلى / أسفر عن|~3|throw away|يرمي بعيدا / يتخلص من|~3|educate communities|يرفع وعي المجتمعات|~3|in the context of|في سياق / ضمن إطار|~3|believe in|يؤمن بـ|~3|make up|يشكل / يكون|~3|call for action|يدعو إلى اتخاذ إجراء|~3|look after|يعتني بـ|~3|engage in|يشارك في / ينخرط في|~3|in contrast|على النقيض / بالمقابل|~3|forgive for|يغفر ... لـ|~3|encourage conservation|يشجع على الحفاظ على البيئة|~3|last for|يستمر لـ / يدوم|~3|move forward|يتقدم / يمضي قدمًا|~3|pose a threat|يشكل تهديدا|~3|for the sake of|من أجل / لصالح|~3|At its core|في جوهره / أساسا|~3|support marine life|يدعم الحياة البحرية|~3|set the time|يضبط الوقت|~3|worry about|يقلق بشأن|~3|promote tourism|يروج للسياحة|~" +
+"4|dedicated|مكرس / مخلص|giving a lot of time and effort to something you care about~4|disrupt|يعطل / يقاطع|to interrupt or break up something, causing disorder~4|diverse|متنوع|showing a great deal of variety; very different~4|endangered|مهدد بالانقراض|at serious risk of extinction~4|entangled|متشابك / متورط|twisted or scrambled together in a complicated way~4|fragility|هشاشة|the quality of being easily broken or damaged~4|glow-producing|ينتج توهج / يصدر ضوءا|capable of creating or emitting light~4|haunting|يترك أثرًا عميقا / مطارد للخيال|stays in your mind, often in a sad or memorable way~4|hazardous|خطير / محفوف بالمخاطر|dangerous or risky~4|in deep water|في مأزق / ورطة|to be in a difficult or serious situation; in trouble~4|magnificent|رائع / مهيب|very impressive, beautiful, or splendid~4|non-invasive|غير جراحي / غير اقتحامي|medical procedures that don't involve cuts or going inside~4|struggle|يكافح / صراع|to try very hard to do something difficult~4|underestimate|يقلل من شأن / يستهين بـ|to think something is smaller or less important than it is~4|vivid|حي / واضح الألوان|very bright, colorful, or detailed~4|breathtaking|خلاب / مدهش|~4|pollution|تلوث|~4|bleach|مبيض / يطهر بالمبيض|~4|thrive|يزدهر / ينجح|~4|time-consuming|مستهلك للوقت|~4|brand-new|جديد تماما|~4|sustainable|مستدام / يمكن الاستمرار فيه|~4|long-lasting|طويل الأمد / يدوم فترة طويلة|~4|awe-inspiring|مهيب / يبعث على الإعجاب والخوف|~4|literally|حرفيا / بالمعنى الحقيقي|~4|detect|يكتشف / يرصد|~4|coordinated|منسق / متناسق|~4|fragile|هش / ضعيف|~4|pose|يطرح / يشكل / وضعية|~4|erosion|تآكل / تعرية|~4|well-behaved|مطيع / حسن السلوك|~4|densely-populated|مكتظ بالسكان|~4|old-fashioned|قديم الطراز / تقليدي|~4|mind-blowing|مذهل / يدهش العقل|~4|organized|منظم / مرتب|~4|hatching|فقس / يفقس البيض|~4|figuratively|مجازيًا / بصورة رمزية|~4|glowing|متوهج / مُضِيء / مُشع|~4|graceful|رشيق / أنيق|~4|painful|مؤلم|~4|interrupt|يقاطع / يوقف مؤقتًا|~4|twisted|ملتوي / معقد|~4|admiration|إعجاب / تقدير|~4|extinction|انقراض|~4|stunning|رائع / مذهل|~4|crystal-clear|واضح جدا / صاف كالكريستال|~4|ecosystems|نظم بيئية|~4|biologist|عالم أحياء|~" +
+"5|collaboration|تعاون / عمل جماعي|working together with others to achieve a goal~5|construction|بناء / إنشاء|the process of building or creating structures~5|digital literacy|الثقافة الرقمية|the ability to understand and use digital tools~5|emotional intelligence|الذكاء العاطفي|the ability to manage your own and others' feelings~5|flexibility|مرونة|being able to change and adapt easily~5|human insight|بصيرة بشرية / فهم إنساني|understanding that comes from human experience~5|mindset|عقلية / طريقة تفكير|way of thinking or attitude about something~5|repetitive|متكرر / رتيب|happening again and again in the same way~5|analyze|يحلل / يفحص|~5|future-proof|مقاوم للتقادم|~5|imitate|يقلد / يحاكي|~5|advance|يتقدم / يحرز تقدم|~5|recreate|يعيد خلق / يتسلى|~5|diagnose|يشخص / يحدد المرض|~5|income|دخل / أرباح|~5|advanced|متطور|~5|emotion|شعور / عاطفة|~5|lonely|وحيد / منعزل|~5|flawless|بلا عيب / كامل|~5|capture|يلتقط / يوثق|~5|curious|فضولي / مهتم بالمعرفة|~5|warmth|دفء / حرارة|~5|magic|سحر / روعة|~5|plot|حبكة / مؤامرة|~5|whisper|يهمس / همس|~5|judgment|حكم / تقدير / قرار|~5|Privacy|خصوصية|~5|manufacture|يصنع / إنتاج|~5|adaptable|قابل للتكيف / مرن|~5|muscles|عضلات|~5|up-to-date|حديث / محدث|~5|assistant|مساعد / مساعد شخصي|~5|over-dependence|اعتماد زائد / إفراط في الاعتماد|~5|affection|مودة / عاطفة|~5|compose|يؤلف / يكتب / ينشئ|~5|gasp|يلهث / يتنفس بصعوبة|~5|workforce|القوى العاملة|~5|passion|شغف / حماس|~5|reflection|تفكير / انعكاس|~5|metaphors|استعارات / تشبيهات رمزية|~5|pocket-sized|بحجم الجيب / صغير الحجم|~5|rapid change|تغییر سريع / تحول سريع|~5|humanity|الإنسانية / البشر|~5|instantly|فورا / مباشرة|~5|fast-moving|سريع الحركة / متقدم بسرعة|~5|outdated|قديم / متقادم|~5|artificial intelligence(AI)|الذكاء الاصطناعي|~5|a human spark|لمسة بشرية / عنصر بشري|~5|diagnose patients|يشخص المرضى|~5|diagnose illness|يشخص المرض|~5|adapt to|يتكيف مع|~5|make a decision|يتخذ قرارًا|~5|move to tears|يجعل شخص يبكي|~5|capture expressions|يوثق تعابير الوجه|~5|invest in|يستثمر في|~5|arrange for|يهيئ / يرتب لـ|~5|get along with|يتفاهم مع / ينسجم مع|~5|stay ahead of|يسبق / يبقى متقدم على|~5|play a role in|يلعب دورًا في|~5|introduce income|يُدخل دخلا / يقدم دخل|~5|prepare for roles|يحضر نفسه للمسؤوليات|~5|stay competitive|يبقى تنافسيًا|~5|compose music|يؤلف موسيقى / يكتب موسيقى|~5|react to|يرد على / يتفاعل مع|~5|boost mood|يحسن المزاج / يرفع المعنويات|~5|keep up with|يواكب / يتابع|~5|miss the feeling of|يفتقد شعور / يحن لشعور|~5|perform tasks|ينفذ المهام / يقوم بالمهام|~5|climb the career ladder|يتقدم في السلم الوظيفي|~5|get training programs|يحصل على برامج تدريبية|~5|fill up|يملأ / يعبئ|~5|share experiences|يشارك تجارب|~5|give reasons|يعطي أسبابًا / يبرر|~5|highlight a positive point|يبرز نقطة إيجابية|~5|makes life easier|يجعل الحياة أسهل|~5|introduce basic income|يقدم دخلا أساسيًا|~5|restate an opinion|يعيد صياغة الرأي|~5|restore the passion|يستعيد الحماس|~5|Build a mindset|يبني عقلية / طريقة تفكير|~5|take action|يتخذ إجراء / يتحرك|~5|Improve production|يحسن الإنتاج|~5|stare at|يحدق في|~5|create opportunities|يخلق فرص|~5|take over tasks|يتولى المهام / يستلم المسؤوليات|~5|stay up to date|يبقى مطلعًا على آخر المستجدات|~5|packed schedule|جدول مزدحم / مليء بالمهام|~5|thankful for|شاكر لـ / ممتن لـ|~5|avoid risks|يتجنب المخاطر|~5|got lost|يضيع / يختفي|~5|think outside the box|يفكر بطريقة مبتكرة|~" +
+"6|anxiety|قلق / توتر|a feeling of worry about an uncertain outcome~6|compromise|تسوية / حل وسط|an agreement where each side gives up part of what they want~6|depression|اكتئاب / كآبة|a mood disorder characterized by sadness~6|destructive|مدمر|causing great damage or harm~6|entertainment|ترفيه|activities that amuse or interest people~6|hormones|هرمونات|chemical messengers that regulate bodily functions~6|interaction|تفاعل / تواصل|communication or involvement between people~6|maintain|يحافظ على / يواصل|to keep something in good condition~6|overwhelming|ساحق / كبير جدا|something so strong that it is hard to deal with~6|packed|مزدحم / مكتظ|very full or crowded~6|socializing|يتفاعل اجتماعيًا / يختلط بالناس|participating in social activities or mixing with others~6|strengthen|يقوي / يعزز|to make something stronger~6|superficially|سطحيا / بشكل ظاهري|as to the outer appearance only~6|well-being|رفاهية / صحة وسعادة|the state of being comfortable, healthy, or happy~6|brand-new|جديد تماما|~6|clumsy|أخرق / غير متقن|~6|clumsiness|أخرق / عدم الاتقان|~6|mortifying|محرج جدا / مخزي|~6|disaster|كارثة / حدث مؤسف|~6|dull|ممل / باهت|~6|cruelty|قسوة / ظلم|~6|hang out|يقضي وقتا ممتعا مع الآخرين|~6|weeknight|ليلة أسبوعية / يوم من أيام الأسبوع مساءً|~6|salt shaker|وعاء الملح / مرش الملح|~6|thin and thick|رقيق وسميك|~6|promotion|ترقية / ترويج|~6|unaware|غير مدرك / لا يعلم|~6|glamorous|جذاب / ساحر|~6|reassure|يطمئن / يخفف القلق|~6|harmful|ضار|~6|worth|قيمة / يستحق|~6|awkward|محرج / غير مريح|~6|quality|جودة / صفة|~6|advancement|تقدم / ترقية|~6|unforgettable|لا ينسى|~6|thriller|فيلم إثارة / قصة مثيرة|~6|guarantee|ضمان / كفالة|~6|must-see|يجب مشاهدته / لا بد من رؤيته|~6|depth|عمق|~6|quantity|كمية|~6|empathy|تعاطف / فهم مشاعر الآخرين|~6|handle|يتعامل مع / يقبض على|~6|harmony|انسجام / توافق|~6|ignorance|جهل / عدم معرفة|~6|embarrassing|محرج|~6|immune system|جهاز المناعة|~6|face to face|وجها لوجه|~6|knock over|يطر / يوقع شيئًا|~6|catch up with|يواكب / يلحق بشخص بعد غياب|~6|catch up|يلحق بالآخرين / يعوض ما فات|~6|bump into|يصادف / يقابل بالصدفة|~6|insist on|يُصر على / يلح على|~6|maintain friendship|يحافظ على الصداقة|~6|make plans|يضع خططا / يخطط|~6|do revision|يراجع / يدرس المراجعة|~6|pay for|يدفع ثمن / يغطي تكلفة|~6|apologize for|يعتذر عن|~6|quality over quantity|الجودة أهم من الكمية|~6|instead of|بدلا من|~6|socialize with|يختلط بـ / يتفاعل اجتماعيًا مع|~6|busy with|مشغول بـ|~6|wait for|ينتظر|~6|renew the visa|يجدد التأشيرة|~6|embarrassed by|محرج من / بسبب|~6|make an invitation|يوجه دعوة / يدعو|~6|upset about|منزعج بشأن / متضايق من|~6|develop empathy|يطور التعاطف|~6|gather around|يتجمع حول / يحيط به|~6|make an effort|يبذل جهدًا|~6|stay in touch|يبقى على تواصل|~6|struggle to|يكافح / يجد صعوبة في|~6|check on|يطمئن على / يتفقد|~6|beneficial for|مفيد لـ|~6|provide examples|يعطي أمثلة / يقدم أمثلة|~6|stay ahead of the curve|يبقى متقدم / يسبق الآخرين|~6|hit the town|يذهب للمرح في المدينة|~6|stand by your side|يقف بجانبك|~6|keep my hands to myself|أتصرف باحترام ولا أتدخل فيما لا يخصني|~6|spill the beans|يفشي السر / يكشف الحقيقة|~6|catch up on old times|يسترجع ذكريات الماضي|~" +
+"7|boarding pass|بطاقة الصُّعُودِ إِلَى الطَّائِرَةِ|a document allowing you to enter the plane~7|bustling|مزدحم - يعج بالنشاط|full of energy and activity~7|carry-on|حقيبة يدوية|a small bag you take with you onto the airplane~7|checkpoint|نقطة تفتيش أمنية|~7|departure|رحيل - مغادرة - سفر|~7|departure lounge|صالة المغادرة|the waiting area before your flight leaves~7|gate|بوابة|the specific area where you board your plane~7|document|مستند - يوثق|~7|lounge|صالة|~7|luxury|فاخر|expensive and high-quality~7|restrictions|قيود|rules or limits on what you can do~7|security|امن|~7|pack|يُعبئ - يضع في الحقيبة|~7|strike|يُبَادِر بـ - يشرع في|to start a conversation with someone~7|board|يصعد على متن|get on or into a vehicle such as a train, bus, or plane~7|navigate|يوجه - يتنقُلُ - يُدِيرُ|find your way to a place~7|phrase|عبارة - يصيغ|a group of words that have a particular meaning~7|ramen|رامن - حَسَاءُ يَاباني|a Japanese dish of noodles~7|rush|عجلة - استعجال - يندفع|a sudden movement of people to do something~7|abroad|في الخارج|~7|approach|يقترب - يدنو من|~7|claim|يطالب - مطلب|~7|companion|مرافق|~7|critical|حرج - مهم|~7|destination|وجهة السفر|~7|examine|يفحص|~7|grab|يلتقط - يجذب|~7|handle|يعالج - يتصرف مع|~7|swap|يتبادل|~7|variety|تشكيلة - تنوع|~7|re-route|يحول مسار|~7|guidebook|دليل سياحي|~7|facility|مرفق - تجهيزات|~7|procedure|إجراء|~7|overwhelming|جارف - مرهق|~7|announce a delay|يُعْلِنُ عَن تَأْخِيرٍ|~7|issue a ticket|يصدر تذكرة|~7|board a plane|يَسْتَقِلُ الطائرة|~7|make an announcement|يعْلِنُ|~7|catch a flight|يَلْحَقُ الرحلة|~7|miss a flight|تفوته الرحلة|~7|check documents|يَفْحَصُ الوثائق|~7|pass time|يقضي الوقت|~7|collect luggage|يَجْمَعُ الأمتعة|~7|prove valuable|يثبت أَنَّهُ قيم|~7|confirm reservation|يؤكد الحجر|~7|sound perfect|يبدو مثالياً|~7|face a problem|يواجه مشكلة|~7|handle a situation|يَتَعَامَلُ مَعَ الْمُوْقِفِ|~7|grab breakfast|يَتَنَاوَلُ وَجَبَةَ الإفطار|~7|take a look|يلقى نظرة|~7|collect revenue|يجمع الإيرادات|~7|provide access|يتيح الوصول|~7|control access|يتحكم في إمكانية الوصول|~7|reroute luggage|يعيد توجية الأمتعة|~7|eliminate a need|يُغني عن|~7|revolutionize trade|يحدث ثورة في التجارة|~7|keep safe|يحتفظ بالأمان|~7|stay positive|يبقى إيجابيا مركزاً|~7|make a mistake|يرتكب خطأ|~7|make a speech|يلقي خطابًا|~7|connect civilizations|يربط الحضارات|~7|take critical steps|يَتَّخِذُ خُطُوَاتٍ حَاسِمَةٍ|~7|play a role|يَلْعَبُ دَورا|~7|shape culture|يُسْكُلُ الثقافة التقاليد|~7|exchange ideas|تبادل الأفكار|~7|forgive small accidents|يغْفِرُ الحوادث الصَّغيرة|~7|check the weather|يتفقد حالة الطقس|~7|make a checklist|يُكُونَ قَائِمَةً تحقق|~7|feel embarrassed|يشعر بالإحراج|~7|manage stress|يتحكم في التوتر|~7|plan activities|يُخطط الأنشطة|~7|feel overwhelmed|يَشْعُرُ أَنَّ الْأُمُورَ تَفُوقُهُ|~7|practice good hygiene|يمارسُ عَادَاتِ النِّظَافَةِ الْجَيْدَةِ|~7|stay active|يبقى نشيطا|~7|take a step|يتخذ خطوة|~7|fight against|يقاوم|~7|information counter|مكتب استعلامات|~7|Customer Service Manager|مدير خدمة العملاء|~7|due to|بسبب|~7|Lost and Found desk|مكتب المفقودات|~7|make it through|ينجح في العثور|~7|go through|يمر عبر|~7|security check|تفتيش أمني|~7|have a safe trip|أتمنى لك سفرًا أمنا|~7|strike up a conversation|يبدأ حوارا|~7|board on|يصعد إلى|~7|in conclusion|فِي الْخِتَامِ|~7|check in|يُسجل الدخول|~7|throw away|يرمي|~7|check out|يغادر|~7|print out|يطبع|~7|deal with|يَتَعَامَلُ مَعْ|~7|report to|يبلغ ... لـ|~7|take off|تقلع (الطائرة)|~7|sign in|يُسجل الدخول|~7|fill in|يملأ بيانات|~7|sign out|يُسَجَلُ الخُرُوجَ|~7|experience it in person|يُجَرِّبُهُ شَخْصِيًّا|~7|feel embarrassed about|يَشْعُرُ بِالْإِحْرَاجِ بِسَبَبٍ|~7|fill in the outline|يملأُ المُخطط|~7|crossroads of civilizations|مفترق حضارات|~7|in addition|بالإضافة إلى ذلك|~7|guard against|يحرس ضد|~7|come back|يعود|~7|leave for|يُغَادِرُ إِلَى|~7|global trade|التجارة العالمية|~7|embark on|يشرع في|~7|plan for|يخطط لـ|~7|take care of|يعتني بـ|~7|inform about|يُخْبِرُ عَنْ|~7|wait for|ينتظر|~7|direct water route|ممر مالي مباشر|~7|shape by|يُشكل ... بـ|~7|easy to find|سهل الإيجاد|~7|timing is critical|التوقيت حاسم|~7|Egypt's lifeline|شريان مصر الحيوي|~7|unexpected delays|تأخيرات غَيْرُ مُتَوَفِّعَةٍ|~7|enough time for|وقت كاف لـ|~7|control access to|يُحْكِمُ الدُّخُولِ إِلَى|~" +
+"8|confluence|ملتقى - التقاء|coming together of two rivers or streams~8|fertile|خصب|land that is able to produce good crops~8|foundation|أساس - مؤسسة|the solid base on which a structure is built~8|geographical|جغرافي|related to the physical features of the earth's surface~8|irrigation system|نظام الري|a method of supplying land with water for farming~8|legal code|مجموعة قوانين|written collections of laws for a society~8|maritime|بحري|related to the sea, shipping, or navigation~8|peninsula|شبه جزيرة|a piece of land almost surrounded by water~8|scribe|كاتب|a person in the past who wrote documents or kept official records~8|fascinating|ساحر - مثير|~8|strategic|إستراتيجي|~8|strategically|إستراتيجيا|in a way that is important for planning and advantage~8|ziggurats|معبد هرمي في بابل القديمة|a pyramid-shaped temple tower of ancient Mesopotamia~8|abundant|وافر - غزير|~8|achievement|إنجاز|~8|affair|شان - قضية|~8|clarity|وضوح|~8|aspect|جانب - وجه|~8|harmony|انسجام|~8|ruin|خراب / دمار|~8|barren|قاحل - غير مثمر|~8|gateway|بوابة|a way into another place~8|glorious|مجيد - عظيم|~8|region|منطقة - إقليم|~8|twinkle|يلمع - يتلألاً|~8|reign|حكم - عهد|~8|remarkable|بارز - ملفت|~8|eliminate|يزيل - يقضي علي|~8|shipping|شحن|~8|significant|هام - ذو شأن|~8|lifeline|شريان الحياة|~8|dynasty|سلالة - أسرة حاكمة|a ruler's family line~8|innovation|ابتكار|the act of creating something new~8|porcelain|خزف|fine ceramic material used for art and dishes~8|terracotta|فخار الطين المحترق|a type of baked clay used for sculptures~8|scholar|عالم|someone who knows a lot about a particular subject~8|silk|حرير|~8|Silk Road|طريق الحرير|a long-distance trade route connecting East and West~8|territory|إقليم|~8|thrive|يزدهر|~8|conclusion|ختام - نتيجة - خلاصة|~8|purchase|يشتري|~8|work for|يعمل لصالح / لدي|~8|speak with|يتحدث مع|~8|thank for|يشكر ... على|~8|rule over|يَحْكُمُ|~8|silent warriors|مُحَارِبُونَ صامتون|~8|prepare for|يستعد لـ|~8|the moon was like a glowing pearl|كان القَمَرُ كَلُؤْلُؤُهُ مُتَوَهُجَة|~8|painting a picture with words|يَرْسُمُ صُورَةُ بِالكَلِمَاتِ|~8|believe in|يُؤْمِنُ|~8|the city lights twinkled like|تلالات أضواء المدينة|~8|protect against|يُحَافِظُ / يُحْمُي مِنْ|~8|quick-service restaurant|مطاعم سريعة الخدمة|~8|bustling with activity|مزدحم بالنشاط / يعج بالحركة|~" +
+"9|black hole|ثقب أسود|an area in outer space into which everything near it is pulled~9|boundary|حد - حدود|the edge or limit of an area~9|chance|فرصة|~9|detect|يكتشف|to notice or discover~9|escape|يهرب|to get away from something~9|event horizon|أفق الحدث|the invisible boundary around a black hole~9|fear|خوف|~9|dense|كثيف|~9|hide|يخفي|~9|hidden|مخفي - مخباً|difficult to see or find~9|horizon|أفق|the line where the earth and the sky seem to meet~9|invisible|غير مرئي|something that cannot be seen~9|mystery|لغز - سر غامض|something that is difficult to explain/understand~9|opportunity|فرصة|a chance to do something new~9|trapdoor|باب سري|a secret or hidden door~9|astronomer|فلكي - عالم فلك|people who scientifically study the stars, planets, and the universe~9|bend|يثني - ينحني|to make something that is straight become curved~9|compressed|مضغوط|pressed into a smaller space or made more compact~9|cosmic|كوني / متعلق بالكون أو الفضاء|~9|cosmos|الكون|another word for the universe~9|curious|فضولي|~9|galaxy|مجرة|a huge system of stars, gas and dust all held together by gravity~9|Milky Way|درب التبانة|the galaxy that contains our solar system~9|reputation|سمعة|the opinion that people have about how good or bad someone is~9|shadow|ظل|a dark shape that appears on a surface when something blocks light~9|singularity|حالة التفرد - نجم محترق|the point in a black hole where matter is crushed to infinite density~9|theory|نظرية|ideas that explain how or why something happens~9|universe|الكون|everything that exists, including all of space, time, matter, and energy~9|gravity|جاذبية أرضية|the force that attracts objects towards each other~9|guardian|حارس - وصي|~9|swallow|يبلغ / يبتلع|~9|solar system|المجموعة الشمسية|~9|dimension|بعد|~9|harmonious|متناغم|~9|phenomenon|ظاهرة|~9|domain|مجال|~9|gravitational|متعلق بالجاذبية الأرضية|~9|evolve|يتطور|~9|step into|يدخل / يخطو إلى|~9|stay in orbit|يبقى في المدار|~9|boundaries of knowledge|حدود المعرفة|~9|doors to the unknown|أَبْوَابُ الْمُجْهُول|~9|key to understanding|مفتاح الفهم|~9|symbols of the unknown|رموز لِلْمَجْهُول|~9|far away|بعيدا|~9|pay for|يدفع عن|~9|escape from|يهرب من|~9|worry about|يَعْلَقُ بِشَأْنِ|~9|extend to|يمتد إلى|~9|in contrast|على النقيض|~9|for instance|عَلَى سَبِيلِ المِثَالِ|~9|one-on-one act|فعل بين اثنين|~9|look up at|يَرْفَعُ بَصَرَهُ إِلَى|~9|red herring|خدعة / شيء مضلل|~9|stay away from|يبتعد عن|~9|look like|يبدو مثل / يشبه|~9|compressed into a point|ينضغط في نقطة|~9|put together|يجمع / يركب معا|~9|create a singularity|ينشئ نقطة منفردة|~9|run out of|ينفد من|~9|direct observation|ملاحظة مباشرة|~9|return the kindness|يُبَادِلُ اللطَّفَ بِالمِثْلِ|~9|everything that exists|كُلِّ مَا يُوجَدُ|~9|the answer fits the clues|الْإِجَابَةَ تَنَاسِبُ الأَدلَّةَ|~9|be aware of|يَكُونُ مُدْرِكًا لي|~9|acts of service|أعمال خدمية|~9|connect with others|يتواصل مع الآخرين|~9|universal language|لُغَة كَوْنِية|~9|go out|ينطفئ|~9|bow when greeting|ينحني عند التحية|~9|hold together by|يثبت - معا بـ|~9|makes sense|له معنى / منطقي|~9|lead to|يقود / يؤدي إلى|~9|no matter|مهما كان - بغض النظر|~9|bow to|ينحني لـ|~9|break down|يتعطل|~9|similarly|بالمثل|~9|care for|يعتني بـ|~9|escape gravity|يهرب من الجاذبية|~9|face danger|يُوَاجِهُ خَطَرْ / خَوْفًا|~9|find evidence|يجد دليلا|~9|launch a satellite|يُطْلِقَ قَمْرًا صِنَاعِيًا|~9|launch a telescope|يُطْلِقَ مِرْصَدًا|~9|make assumptions|يَضَعُ فَرُوضًا|~9|bend space and time|تغير معطيات الزَّمَنُ والمَكَانَ|~9|capture a photograph|يصور صورة|~9|collapse under gravity|ينهار تحت الجاذبية|~9|collapse under heavy weight|يَنْهَارُ تَحْتَ الْوَزْنِ الثقيل|~9|cross the boundary|يعبر الحد|~9|form a black hole|يَشْكُلُ نَقَبًا أَسْوَدَ|~9|carry deep meaning|ينطوي علي معنى عميق|~9|suck up|يمتص / يتشرب المادة|~9|form a dense object|يَشْكُلُ جِسْمًا كثيفاً|~9|form a massive system|يُنْشِئُ نِظَامًا صَحْمًا|~9|help control|يساعد في السيطرة على|~9|help shape the universe|يساعد في تشكيل الكون|~9|lose fuel|يَفْقِدُ الوقود|~9|prove a phenomenon|يُثبِتُ ظَاهِرَة|~9|prove theories|يُثْبِتُ النَّظَرِيَّاتِ|~" +
+"10|backpacking|ترحال - سفر بحقيبة ظهر|traveling with your clothes and things in a large backpack~10|compliment|يثني - الثناء - المجاملة|a positive remark about someone~10|generosity|الكرم|the quality of giving more than expected~10|gesture|إيماءة - تعبيرات الوجه والجسد|a movement or action that expresses a feeling~10|hospitable|مضياف|~10|hospitality|كرم الضيافة|the friendly and generous treatment of guests~10|politeness|ادب|respectful and well-mannered behavior~10|thoughtful|مراع - متعمق التفكير|kind and caring, showing you are thinking about what someone else needs~10|unhesitating|غير متردد|doing something right away without stopping to think~10|unhesitatingly|بلا تردد|~10|collectivist|جماعي|considering group work is better than individual work~10|individualistic|فردي - يميل للاستقلال|giving priority to individual goals over group goals~10|patronized|يتعامل بتعالي أو بتكبر - يدعم ماديا أو فنيا|to treat someone as if they are less intelligent or less important~10|spontaneous|عفوي - تلقائي|done or said without planning or forethought~10|legendary|أسطوري|~10|genuinely|بصدق / بجد / بإخلاص|~10|genuine|حقيقي|~10|incredibly|بشكل لا يصدق|~10|comprehension|الفهم / الاستيعاب|~10|core|اللب / النواة / الجوهر|~10|elderly|مسن|~10|shelter|مأوى|~10|appreciate|يقدر|~10|assumption|افتراض|~10|broadcast|برنامج إذاعي - بيث / يذيع|~10|verbally|شفهيا|~10|warmth|دفء - حميمية|~10|grateful|ممتن|~10|funding|تمويل|~10|calendar|تقويم|~10|concept|مفهوم|~10|consider|يعتبر|~10|specific|محدد|~10|entry|مدخل - مدونة|~10|spin|يدير - يلف|~10|host|مضيف|~10|touched|متأثر (عاطفيا)|~10|value|قيمة|~10|meaningfully|بشكل ذو معنى / بطريقة هادفة|~10|recess|استراحة / فسحة|~10|extend|يطول أو يزيد المدة|~10|offer comfort|يوفر الراحة|~10|compliment someone|يُثْنِي عَلَى شخص|~10|return the kindness|يُبَادِلُ اللطَّفَ بِالمِثْلِ|~10|express warmth|يعبر عن الحميمية|~10|express welcome|يُعَبَرُ عَنِ التَّرْجِيب|~10|feel welcome|يشعر بالترحاب|~10|grow stronger|يصبح أقوى|~10|enjoy a meal|يستمتع بوجبة|~10|make a diary entry|يَكْتُبُ فِي مُذَكِّرَةٍ|~10|show care|يُظْهرُ الإِعْتِنَاء|~10|show kindness|يُظهر اللطف|~10|welcome visitors|يُرَحْبُ بِالزُّوَّارِ|~10|offer mint tea|يُقَدِّمُ شَابًا بالنعناع|~10|start a diary|يَبْدَأَ مُذَكْرَهُ|~10|keep a diary|يُدَوْنُ مُذَكِّرَةٌ|~" +
+"11|dialogue|حوار|a conversation between characters in a play~11|discipline|انضباط|control and regular practice~11|escape|متنفس - هروب|a way to get free from daily life or problems~11|feedback|تغذية راجعة - تقييم|a response or opinion given about your work~11|fiction|خيال|~11|imagery|التصوير البلاغي أو الحسى|language that creates pictures in the reader's mind~11|isolate|يفصل - يعزل|~11|isolating|عازل - مغزل|the act of being alone or cut off~11|literature|الأدب|~11|moral|عبرة - قيمة أخلاقية|~11|morals|عبر|lessons about right and wrong~11|non-fiction|واقع|writing based on facts, not imagination~11|prose|نثر|~11|rejection|رفض|the refusal or failure to accept something~11|root|جذر - اصل - منشا|the beginning or origin of something~11|struggle|صراع - كفاح|~11|wisdom|حكمة|~11|breeze|نسیم|light and gentle wind~11|cheerful|مبتهج|happy and showing that you are in a good mood~11|daffodil|زهرة النرجس|a yellow spring flower with a long stem and tube shaped center~11|flow|تجري|to move steadily and continuously, like a liquid~11|memory|ذكرى - ذاكرة|something remembered from the past; the ability to remember~11|rhythm|إيقاع|a strong, regular repeated pattern of sounds or movements~11|tone|نبرة|the quality of a sound or voice; the general character~11|ancestor|سلف - جد|~11|folktale|حكاية شعبية|~11|preserve|يُحافظ - يصون|~11|profession|مهنة|~11|publish|ينشر|~11|purpose|هدف - غرض|~11|inspiration|الهام - تشجيع|~11|complex|معقد|~11|condition|حال - ظرف - شرط|~11|playwright|كاتب مسرحي|~11|poetic|شعري|~11|talent|موهبة|~11|theme|موضوع|~11|poetry|الشعر|~11|analysis|تحليل|~11|peaceful|ساكن / هادي - سلمي|~11|philosophical|فلسفي|relating to deep thinking about life, existence~11|fade|يتلاشى|~11|argue a point|يجادل حول نقطة|~11|capture emotions|تأسر مشاعر|~11|carry lessons|يحمل دروسًا أخلاقية|~11|face rejection|يواجه رفضا|~11|gain wisdom|يكتسب حكمة|~11|celebrate friendship|يحتفي بالصداقة|~11|celebrate love|يتغنى بالحب|~11|celebrate nature|يتغنى بالطبيعة|~11|create emotion|يُوَلَّدُ مَشَاعِرَ|~11|describe a scene|يصف مشهدًا|~11|make a decision|يتخذ قرارًا|~11|match interests|يتوافق مع الاهتمامات|~11|require courage|يَتَطْلُبُ شَجَاعَة|~11|research rankings|يَبْحَثُ فِي التصنيفات|~11|stay close to|يبقى قريبا من|~11|take time|يتأني / يستغرق وقتا|~11|take a course|يحصل على تدريب|~11|win the place|يحصل على الفرصة|~11|inspire readers|يُلْهِمُ القراء|~11|keep daily practice|يُحافظ على ممارسة يومية|~11|preserve culture|يحفظ الثقافة|~11|teach values|يُعْلَمُ قِيمًا|~11|imagine a scene|يتخيل مشهدًا|~11|show beauty|يظهر الجمال|~11|use comparisons|يَسْتَخدم مقارنات|~11|use imagery|يَسْتَخْدِمُ صَوْرًا بيانية|~11|click right away|يفهم فورا / يستوعب بسرعة|~11|inner thoughts|أفكار داخلية|~11|work on|يَعْمَلُ عَلَى|~11|make sense of|يَفْهُم - يُدْرِكُ المُعْنى|~11|life far beyond|أبعد من|~11|see a subject in a new light|يري موضوع من منظور جديد|~11|human condition|الحالة الإنسانية|~11|take on a journey|يأخذ في رحلة|~11|all at once|فجأة|~11|keep lines short|يجعل الأسطر قصيرة|~11|around the corner|على مقربة - قريب|~11|make the poem flow|يجعل القصيدة تجري|~11|around the world|حول العالم|~11|poetic images|صور شعرية|~11|rely on|يعتمد على|~11|strong visual language|لُغَةُ بَصرية قوية|~11|human spirit|الروح الإنسانية|~11|write down|يدون / يسجل|~11|fill with|يملأ بـ|~11|get along with|ينسجم مع|~11|belong to|ينتمي إلى|~11|study for a degree|يَدْرُسُ لِدَرَجَةٍ عِلْمِيةٍ|~11|benefit from|يَسْتَفِيدُ من|~11|think about|يُفَكَّرُ فِي شَيْءٍ|~11|contribute to|يُسَاهِمُ فِي شَيْءٍ|~11|decide on|يختار / يحدد|~11|specialize in|يَتَخَصُصُ فِي|~11|spend time on|يَقْضِي وَقْتًا فِي|~11|graduate from|يُتَخَرُجُ مِنَ|~11|start with|يبدأ بـ|~11|agree with|يوافق شخصا|~11|walk around|يَتَجَوْلُ حَوْلَ مَكَانٍ|~" +
+"12|apprenticeship|تدريب مهني|a period of training in a job~12|awareness|الوعي|~12|career|مهنة - مسار وظيفي|a job or professional path in life~12|counselor|مرشد / مستشار|a person who gives advice and guidance~12|cultural awareness|الوعي الثقافي|knowledge about different traditions and lifestyles~12|independence|استقلال|freedom to make your own decisions~12|inspiring|ملهم|motivating and encouraging~12|rehearsal|بروفة|practice before the final performance~12|reputation|سمعة|the opinion people have about something or someone~12|terrified|مرعوب|very scared~12|architecture|عمارة / هندسة معمارية|~12|business studies|دراسة الأعمال|~12|dentistry|طب الأسنان|~12|engineering|الهندسة|~12|ethical|أخلاقي|relating to moral principles or accepted rules of right and wrong~12|geology|جيولوجيا|~12|hieroglyphics|اللغة الهيروغليفية|writing system using pictorial symbols used in ancient Egypt~12|land a job|يحصل على وظيفة|to succeed in securing employment; to gain a position~12|law|القانون|~12|nursing|تمريض|~12|passion|شغف|a very strong feeling of enthusiasm or love for something~12|graduate|يتخرج - خريج|~12|practical|عملي|relating to real situations and actual use~12|psychology|علم النفس|the scientific study of the mind and behaviour~12|scroll|يتصفح - يحرك الشاشة|to move displayed information on a screen up, down, or sideways~12|facility|منشأه|~12|forum|منتدى|~12|agency|وكالة|~12|applicable|قابل للتطبيق|~12|award|جائزة|~12|biography|سيرة ذاتية|~12|legacy|ارث|~12|graduation|التخرج|~12|retirement|تقاعد|~12|motivate|يحفز|~12|interactive|تفاعلي|~12|ranking|تصنيف|~12|guarantee|يضمن|~12|rewarding|مجز - فرض|~12|tailoring|تفصيل الملابس|~12|temporary|موقت|~12|beat other applicants|يَهْزِمُ مُتَقَدِّمِينَ آخَرِينَ|~12|build friendships|يكون صداقات|~12|do an apprenticeship|يقوم بتدريب مهني|~12|gain independence|يكتسب الاستقلال|~12|gain skills|يَحْتَسِبُ مَهَارَات|~12|get an apprenticeship|يَحْصُلُ عَلَى تَدْرِيبٍ مِهْنِي|~12|join a club|يَنْضِمُ إِلَى نَادِي|~12|make a choice|يتخذ قرارا / يختار|~12|give a speech|يُلْقِي خطابًا|~12|go deeper|يتعمق|~12|start a career|يبدأ مهنة|~12|cover ethical sides|يُغَطِّي الجوانِبُ الأَخْلَاقِية|~12|make a list|يَضَعُ قَائِمَةً|~12|share a passion|لديه نفس الشغف|~12|get a degree|يحصل على درجة جامعية|~12|take notes|يدون ملاحظات|~12|feel jealous|يشعر بالغيرة|~12|get experience|يكتسب خبرة|~12|go with the flow|يساير الأمور يتأقلم مع الوضع|~12|someone's heart sinks|ينقبض قلبه|~12|in hot water|في ورطة في مشاكل|~12|update someone on something|يُطلع شخصا على آخر المستجدات";
+
+const unitsData = {};
+// Parse the massive data string into workable arrays
+rawData.split('~').forEach(item => {
+    let parts = item.split('|');
+    if(parts.length === 4) {
+        let u = parts[0], w = parts[1], a = parts[2], e = parts[3];
+        if(!unitsData[u]) unitsData[u] = [];
+        unitsData[u].push([w, e, a]);
+    }
+});
+
+let currentUnit = 1;
+let currentCardIndex = 0;
+let quizQuestions = [];
+
+// Initialize Home View
+function initHome() {
+    const grid = document.getElementById('unit-grid');
+    for(let i=1; i<=12; i++) {
+        let card = document.createElement('div');
+        card.className = 'unit-card';
+        card.innerHTML = `Unit ${i}<br><span style="font-size:14px; font-weight:normal; color:#666;">${unitsData[i] ? unitsData[i].length : 0} Terms</span>`;
+        card.onclick = () => openUnit(i);
+        grid.appendChild(card);
+    }
+}
+
+function openUnit(unitNum) {
+    currentUnit = unitNum;
+    currentCardIndex = 0;
+    document.getElementById('home-view').style.display = 'none';
+    document.getElementById('unit-view').style.display = 'block';
+    document.getElementById('backBtn').style.display = 'block';
+    document.getElementById('main-title').innerText = `Unit ${currentUnit}`;
+    document.getElementById('sub-title').innerText = `Master all terms for Unit ${currentUnit}`;
+    
+    // Default to flashcards
+    document.querySelectorAll('.tab-btn')[0].click();
+    
+    renderFlashcard();
+    renderVocabTable();
+    generateQuiz();
+}
+
+function goHome() {
+    document.getElementById('home-view').style.display = 'block';
+    document.getElementById('unit-view').style.display = 'none';
+    document.getElementById('backBtn').style.display = 'none';
+    document.getElementById('main-title').innerText = `3rd Secondary Study Hub`;
+    document.getElementById('sub-title').innerText = `Select a Unit to start studying`;
+}
+
+// Flashcard Logic
+function renderFlashcard() {
+    let v = unitsData[currentUnit];
+    document.getElementById('fc-word').innerText = v[currentCardIndex][0];
+    document.getElementById('fc-def').innerText = v[currentCardIndex][1] || '';
+    document.getElementById('fc-ar').innerText = v[currentCardIndex][2];
+    document.getElementById('counter').innerText = (currentCardIndex + 1) + " / " + v.length;
+}
+
+function flipCard() {
+    document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextCard() {
+    let v = unitsData[currentUnit];
+    currentCardIndex = (currentCardIndex + 1) % v.length;
+    document.getElementById('flashcard').classList.remove('flipped');
+    setTimeout(renderFlashcard, 200);
+}
+
+function prevCard() {
+    let v = unitsData[currentUnit];
+    currentCardIndex = (currentCardIndex - 1 + v.length) % v.length;
+    document.getElementById('flashcard').classList.remove('flipped');
+    setTimeout(renderFlashcard, 200);
+}
+
+// Table Logic
+function renderVocabTable() {
+    let v = unitsData[currentUnit];
+    let tbody = document.getElementById('vocab-tbody');
+    tbody.innerHTML = '';
+    v.forEach(item => {
+        tbody.innerHTML += `<tr>
+            <td><strong>${item[0]}</strong></td>
+            <td>${item[1] || '-'}</td>
+            <td class="ar-cell">${item[2]}</td>
+        </tr>`;
+    });
+}
+
+function filterTable() {
+    let input = document.getElementById("search").value.toUpperCase();
+    let trs = document.getElementById("vocab-tbody").getElementsByTagName("tr");
+    for (let i = 0; i < trs.length; i++) {
+        let td = trs[i].getElementsByTagName("td")[0];
+        if (td) {
+            let txtValue = td.textContent || td.innerText;
+            trs[i].style.display = txtValue.toUpperCase().indexOf(input) > -1 ? "" : "none";
+        }       
+    }
+}
+
+// Auto-Quiz Logic (Generates 10 Random Questions)
+function generateQuiz() {
+    let v = unitsData[currentUnit];
+    let container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+    
+    // Shuffle and pick 10 items
+    let shuffled = [...v].sort(() => 0.5 - Math.random());
+    let selected = shuffled.slice(0, 10);
+    
+    selected.forEach((item, index) => {
+        let word = item[0];
+        let correctAns = item[2];
+        
+        let options = [correctAns];
+        while(options.length < 4) {
+            let randItem = v[Math.floor(Math.random() * v.length)][2];
+            if(!options.includes(randItem)) options.push(randItem);
+        }
+        options.sort(() => 0.5 - Math.random()); // shuffle options
+        let correctIndex = options.indexOf(correctAns);
+        
+        let html = `<div class="question-block">
+            <p class="question-title"><strong>${index + 1}.</strong> What is the meaning/translation of: <strong>${word}</strong>?</p>`;
+            
+        options.forEach((opt, oIndex) => {
+            html += `<button class="quiz-option" onclick="checkAnswer(this, '${opt.replace(/'/g, "\\'")}', '${correctAns.replace(/'/g, "\\'")}')">${opt}</button>`;
+        });
+        
+        html += `<div class="feedback"></div></div>`;
+        container.innerHTML += html;
+    });
+}
+
+function checkAnswer(btn, selectedOpt, correctOpt) {
+    let parent = btn.parentElement;
+    let buttons = parent.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    
+    let feedDiv = parent.querySelector('.feedback');
+    feedDiv.style.display = "block";
+
+    if (selectedOpt === correctOpt) {
+        btn.classList.add("correct-btn");
+        feedDiv.innerHTML = `<span class="correct-text">Correct! ✔️</span>`;
+    } else {
+        btn.classList.add("incorrect-btn");
+        // Highlight the correct one
+        buttons.forEach(b => {
+            if(b.innerText === correctOpt) b.classList.add("correct-btn");
+        });
+        feedDiv.innerHTML = `<span class="incorrect-text">Incorrect. ❌</span>`;
+    }
+}
+
+function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+}
+
+window.onload = initHome;
+</script>
+
+</body>
+</html>
